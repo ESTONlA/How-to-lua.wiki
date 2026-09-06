@@ -25,8 +25,10 @@ Open **Pause > Lua Mods** to inspect loaded scripts. **Mods / Actions** switches
 
 The framework exposes restricted Lua globals. Scripts cannot access arbitrary CLR types, Harmony, or raw Unity game objects. Persistent data is available through a per-mod API.
 
-This is beta 0.1.0. Native menu and multiplayer behavior need in-game testing. Lua callbacks have an instruction limit but no hard memory quota; use trusted scripts.
+This is beta 0.1.1. Native menu and multiplayer behavior need in-game testing. Lua callbacks have an instruction limit but no hard memory quota; use trusted scripts.
 
 Current additions include native mod action buttons, manifest dependencies, and player join/leave events. Prefab spawning, custom network messages, JSON tables, and version-range dependencies are not implemented.
 
-Documentation describes the source plugin version **0.1.0**, regardless of the version chosen in an individual Lua manifest. Source and examples live in the [How to Lua repository](https://github.com/ESTONlA/How-to-lua).
+Documentation describes the source plugin version **0.1.1**, regardless of the version chosen in an individual Lua manifest. Source and examples live in the [How to Lua repository](https://github.com/ESTONlA/How-to-lua).
+
+0.1.1 fixes the MoonSharp `System.Collections 4.0.10.0` load error by packaging its classic .NET 4 binary. Update both framework DLLs and restart the game; see [Troubleshooting](Troubleshooting).

@@ -50,6 +50,8 @@ The example tracks fish hooked after its handler loads. It does not import previ
 
 Restart the game after replacing either DLL. Lua-only edits can be applied with **Reload Lua Mods**. Reload affects every Lua mod, including its timers and local variables; saved data remains.
 
+When upgrading from 0.1.0, replace **both** DLLs using the 0.1.1 package. Its MoonSharp DLL uses the `net40-client` build; the old `netstandard1.6` DLL triggers a missing `System.Collections 4.0.10.0` error. A full game restart is required to unload the old assembly. No Lua scripts or data need to be deleted.
+
 To remove a Lua mod, move its folder outside `mods`, then reload. Its saved `.cfg` file remains until you remove it separately. Back up that file before resetting data.
 
 ## Who Needs It?

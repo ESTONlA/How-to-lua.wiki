@@ -10,11 +10,25 @@ Check the log for the framework startup line and any Harmony patch errors. A suc
 
 ## No Mods Found
 
+If the log instead contains `Table:m_Values` or missing `System.Collections, Version=4.0.10.0`, follow the interpreter update below.
+
 Each mod must be a direct child of the `mods` folder beside `HowToLua.dll`. Check that Windows has not named your files `main.lua.txt` or `manifest.json.txt`. The bundled example remains optional under the ZIP's `examples` folder until you move it into `mods`.
 
 ## Cannot Read or Load a Mod
 
 Check the exact logged error and the [manifest rules](Manifest-Reference): valid JSON, supported lowercase ID, nonempty name, existing entry file, correct dependency IDs, and file-size limits. A missing or cyclic dependency blocks loading. Only one folder can use each ID.
+
+## Missing System.Collections / Table:m_Values
+
+The 0.1.0 package selected MoonSharp's `netstandard1.6` build. That binary references facade assemblies that the game's Mono runtime cannot resolve. This fails when constructing a Lua table, before the example script can run.
+
+1. Close the game completely.
+2. Install both `HowToLua.dll` and `MoonSharp.Interpreter.dll` from the 0.1.1 package into `BepInEx/plugins/HowToLua/`, replacing the old copies.
+3. Start the game again and check for `How to Lua 0.1.1` and the Lua mod load messages in `BepInEx/LogOutput.log`.
+
+**Reload Lua Mods** cannot replace an interpreter DLL already loaded into the process. Preserve your scripts and saved data. Use the packaged interpreter rather than adding unrelated `System.*` DLLs to the game.
+
+For framework developers, `MoonSharp.Reference.props` pins the `net40-client` asset. Both plugin and smoke-test projects import that file. `Build-Package.ps1` checks the staged binary under Windows .NET Framework before creating the ZIP.
 
 ## Command Does Nothing
 
