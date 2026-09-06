@@ -1,5 +1,23 @@
 # Lua API
 
+## Function Index
+
+| Function | Arguments | Result |
+| --- | --- | --- |
+| `htf.on` | Supported event name, Lua function | `nil`; replaces this mod's handler for that event. |
+| `htf.command` | Command name, Lua function | `nil`; registers a local-host chat command. |
+| `htf.button` | Label, Lua function | `nil`; registers a native action button. |
+| `htf.after` | Seconds, Lua function | `nil`; schedules one callback. |
+| `htf.every` | Seconds, Lua function | `nil`; schedules repeating callbacks. |
+| `htf.chat` | Message | `nil`; broadcasts while hosting. |
+| `htf.money` | Amount | Boolean indicating host economy availability. |
+| `htf.get_data` | Key, optional fallback | Stored string; fallback defaults to an empty string. |
+| `htf.set_data` | Key, value | `nil`; persists the value as a string. |
+| `htf.is_host` | None | Boolean. |
+| `htf.log` | Message | `nil`; writes to BepInEx output. |
+
+Use dot syntax, for example `htf.log("Hello")`. Colon syntax adds an implicit argument and is not supported by these callbacks. See [Events](Events) for handler arguments and [Examples](Examples) for complete scripts.
+
 ## Events
 
 ```lua
@@ -18,6 +36,8 @@ end)
 ```
 
 Commands are typed by the host as `/reward`. `args` is a one-indexed Lua table containing words after the command.
+
+Names accept 1-32 letters, digits, underscores, or hyphens and are normalized to lowercase. Do not include `/` when registering. Duplicate command names fail registration. Arguments are split at spaces, without quoted-argument parsing. Callbacks do not receive a player object.
 
 ## Scheduling
 
@@ -69,6 +89,8 @@ Buttons appear in Pause > Lua Mods > Mods / Actions. Host-only mod actions are d
 Each entry/callback has a 50,000 Lua instruction budget. Runtime failures disable the mod, its timers, commands, and action buttons. Reload after fixing the file. The sandbox exposes math, string and table operations, but not `io`, `os`, `debug`, `require`, `dofile`, `loadfile`, or `coroutine`.
 
 Timers accept 0.05-86400 seconds, with up to 64 pending timers per mod. They use unscaled game time, including pauses. When a host-only timer becomes eligible after time spent outside a hosted session, it runs once rather than replaying every missed interval. Callbacks cannot yield; split longer work across timers.
+
+Timers do not return handles, and there is no timer cancellation function in this release. Reloading clears all timers. See [Troubleshooting](Troubleshooting) for failure messages and recovery.
 
 ## Utility
 

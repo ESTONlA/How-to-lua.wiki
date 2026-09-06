@@ -1,5 +1,8 @@
 * [Home](Home)
 * [Installation](Installation)
 * [Creating a Mod](Creating-a-Mod)
+* [Manifest Reference](Manifest-Reference)
 * [Lua API](Lua-API)
 * [Events](Events)
+* [Examples](Examples)
+* [Troubleshooting](Troubleshooting)
