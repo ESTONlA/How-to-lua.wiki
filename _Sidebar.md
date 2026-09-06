@@ -1,0 +1,5 @@
+* [Home](Home)
+* [Installation](Installation)
+* [Creating a Mod](Creating-a-Mod)
+* [Lua API](Lua-API)
+* [Events](Events)
