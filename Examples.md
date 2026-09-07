@@ -71,3 +71,58 @@ end)
 ```
 
 Timers use unscaled time and include time spent paused. Host-only timers wait until hosting. Repeating timers resume with one callback, without replaying all missed intervals. Reloading clears and recreates the timer.
+
+## Log Actual Fish Sales
+
+```lua
+htf.on("fish_sold", function(item, seller)
+  local name = seller and seller.name or "Unknown"
+  htf.log(name .. " sold " .. item.name .. " for $" .. item.worth)
+end)
+```
+
+The seller is the last holder, not guaranteed to be the person who originally caught the fish. A shared-money grant does not trigger this event. The sale is already being processed; returning false cannot stop it.
+
+## Heal the Living Crew
+
+```lua
+htf.button("Heal crew", function()
+  for _, player in ipairs(htf.players.list()) do
+    if player.steam_id ~= "0" then
+      htf.players.heal(player.steam_id, 100)
+    end
+  end
+end)
+```
+
+This button restores up to 100 health through the host's native game API. It does not revive dead players. Client installations cannot use it to heal themselves on somebody else's server.
+
+## Track Per-Player Death Counts
+
+```lua
+htf.on("player_died", function(player)
+  if not player or player.steam_id == "0" then return end
+  local key = "deaths_" .. player.steam_id
+  local deaths = (tonumber(htf.get_data(key, "0")) or 0) + 1
+  htf.set_data(key, tostring(deaths))
+end)
+```
+
+Counts only deaths observed while this script is loaded. Config data persists across this installation's worlds. Use a new per-session Lua table instead when you do not want persistent totals.
+
+## Island Ready Notification
+
+```lua
+htf.on("island_loaded", function(index)
+  local spawn = htf.world.spawn_position()
+  if spawn then
+    htf.log("Island " .. index .. " spawn: " .. spawn.x .. ", " .. spawn.y .. ", " .. spawn.z)
+  end
+end)
+```
+
+Island indices are zero-based. The event observes host load completion, not every remote client's loading state. A newly queued island change may mean `spawn_position()` is already nil by delivery time.
+
+## Complete Crew Tools Example
+
+The package's optional `examples/crew-tools` combines sale logging, saved death counts, heal/feed buttons, `/luacrew`, and `/luareturn steam_id`. The return command verifies a connected Steam ID before sending the current spawn position. Install the folder under `mods` with its included manifest. It requires framework 0.2.0 and does not run unless you install the example.

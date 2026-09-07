@@ -15,8 +15,18 @@
 | `htf.set_data` | Key, value | `nil`; persists the value as a string. |
 | `htf.is_host` | None | Boolean. |
 | `htf.log` | Message | `nil`; writes to BepInEx output. |
+| `htf.players.list` | None | Player snapshot array on the host. |
+| `htf.players.get` | Steam ID string | Player snapshot or nil. |
+| `htf.players.heal` / `htf.players.feed` | Steam ID string, amount 0-100 | Boolean; restores a living player's stat on the host. |
+| `htf.players.teleport` | Steam ID string, x, y, z, optional yaw | Boolean; sends a native host teleport. |
+| `htf.world.info` | None | World status snapshot. |
+| `htf.world.spawn_position` | None | Position snapshot or nil. |
+| `htf.world.boss` | None | Boss item snapshot or nil. |
+| `htf.economy.balance` | None | Shared balance number. |
 
 Use dot syntax, for example `htf.log("Hello")`. Colon syntax adds an implicit argument and is not supported by these callbacks. See [Events](Events) for handler arguments and [Examples](Examples) for complete scripts.
+
+See [Player and World API](Player-and-World-API) for new 0.2.0 snapshot fields, Steam ID rules, action bounds and readiness results. The original flat functions remain compatible.
 
 ## Events
 
@@ -26,6 +36,8 @@ end)
 ```
 
 Register one callback per event per Lua mod. Registering the same event again replaces that mod's previous callback.
+
+There are 27 supported names. Callbacks are queued notifications, not cancellable filters. Each listener gets independent nested snapshot tables. Events produced by a callback wait for a later Update; see [Events](Events) for ordering, capacity and lifecycle details.
 
 ## Commands
 

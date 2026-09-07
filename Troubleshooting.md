@@ -23,8 +23,8 @@ Check the exact logged error and the [manifest rules](Manifest-Reference): valid
 The 0.1.0 package selected MoonSharp's `netstandard1.6` build. That binary references facade assemblies that the game's Mono runtime cannot resolve. This fails when constructing a Lua table, before the example script can run.
 
 1. Close the game completely.
-2. Install both `HowToLua.dll` and `MoonSharp.Interpreter.dll` from the 0.1.1 package into `BepInEx/plugins/HowToLua/`, replacing the old copies.
-3. Start the game again and check for `How to Lua 0.1.1` and the Lua mod load messages in `BepInEx/LogOutput.log`.
+2. Install both `HowToLua.dll` and `MoonSharp.Interpreter.dll` from the 0.2.0 package into `BepInEx/plugins/HowToLua/`, replacing the old copies.
+3. Start the game again and check for `How to Lua 0.2.0` and the Lua mod load messages in `BepInEx/LogOutput.log`.
 
 **Reload Lua Mods** cannot replace an interpreter DLL already loaded into the process. Preserve your scripts and saved data. Use the packaged interpreter rather than adding unrelated `System.*` DLLs to the game.
 
@@ -59,6 +59,18 @@ Use the functions in [Lua API](Lua-API). The current API uses `htf.chat(message)
 ## Saved Data Looks Wrong
 
 Values are strings: use `tonumber(value)` for arithmetic. Files are keyed by mod ID and shared across this installation's worlds. Lua-only reloads preserve those files but reset ordinary Lua variables. Stop the game before manually editing saved data and back up the file first.
+
+## New API Is Nil or an Event Is Rejected
+
+The player/world namespaces and 21 additional events require 0.2.0. Restart after replacing DLLs; Lua reload alone cannot upgrade the framework. Check the version in the startup log. `server_save_requested` is the supported save event, not `server_saved`, because native disk failures are handled internally.
+
+## Player Action Returns False
+
+Run it on the host with a connected, living player. Pass the exact string `steam_id` returned by `htf.players.list()`; do not convert it to a number. Zero-ID/LAN players cannot be addressed by these APIs. Teleports need an active owner connection and refuse to send during island loading. Invalid arguments raise an error instead of returning false; see [Player and World API](Player-and-World-API).
+
+## Events Lag or Queue Overflow Appears
+
+Check for feedback loops, such as a money grant inside every `money_changed` callback. Callback-generated events wait until a later Update. Delivery is capped at 128 per Update; the queue drops new events beyond 1024 and logs a warning. Snapshots are captured at hook time, not delivery time. Use current-state queries when needed. Reload clears pending events but does not fix a script that recreates its feedback loop.
 
 ## Reporting a Problem
 

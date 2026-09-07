@@ -3,6 +3,8 @@
 * [Creating a Mod](Creating-a-Mod)
 * [Manifest Reference](Manifest-Reference)
 * [Lua API](Lua-API)
+* [Player and World API](Player-and-World-API)
 * [Events](Events)
 * [Examples](Examples)
 * [Troubleshooting](Troubleshooting)
+* [Architecture](Architecture)

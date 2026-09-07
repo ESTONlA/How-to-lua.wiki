@@ -5,7 +5,7 @@
 3. Place each Lua mod in its own folder inside `BepInEx/plugins/HowToLua/mods/`.
 4. Launch the game. Pause and open **Lua Mods** to inspect the load state or reload scripts.
 
-The host needs How to Lua for host-owned events and commands. Client-only support is deliberately limited in the first release.
+The host needs How to Lua for host-owned events, player actions and commands. Client-only support remains deliberately limited in 0.2.0.
 
 Lua mod data is stored as `BepInEx/config/HowToLua.<mod-id>.cfg`.
 
@@ -46,16 +46,20 @@ Lua folders must be directly inside `mods`. An extra folder such as `mods/downlo
 
 The example tracks fish hooked after its handler loads. It does not import previous catches or identify the player who hooked a fish.
 
+The optional `examples/crew-tools` folder demonstrates the new APIs. Copy it separately into `mods` to enable sale logging, persistent per-player death counts, **Heal crew** and **Feed crew** action buttons, `/luacrew` for crew/balance information and `/luareturn steam_id` for a return-to-spawn teleport. Healing/feeding only affects living players. Installing the framework alone does not enable these example actions.
+
 ## Updating and Removing Mods
 
 Restart the game after replacing either DLL. Lua-only edits can be applied with **Reload Lua Mods**. Reload affects every Lua mod, including its timers and local variables; saved data remains.
 
-When upgrading from 0.1.0, replace **both** DLLs using the 0.1.1 package. Its MoonSharp DLL uses the `net40-client` build; the old `netstandard1.6` DLL triggers a missing `System.Collections 4.0.10.0` error. A full game restart is required to unload the old assembly. No Lua scripts or data need to be deleted.
+Use both DLLs from the **0.2.0** package when updating. Its MoonSharp DLL retains the `net40-client` compatibility fix from 0.1.1; the old 0.1.0 `netstandard1.6` DLL triggers a missing `System.Collections 4.0.10.0` error. A full game restart is required to unload old assemblies. No Lua scripts or data need to be deleted.
+
+The original event arguments remain compatible. 0.2.0 queues events instead of delivering them inside the native game call; callbacks cannot cancel the underlying operation. See [Events](Events) before writing timing-sensitive logic.
 
 To remove a Lua mod, move its folder outside `mods`, then reload. Its saved `.cfg` file remains until you remove it separately. Back up that file before resetting data.
 
 ## Who Needs It?
 
-For the current host-side events, commands, chat messages, and shared rewards, the host installs the framework and scripts. Other players receive normal game chat and money updates. They do not gain the Lua Mods page unless they install the framework themselves. `hostOnly: false` permits local timers/actions on clients, but does not distribute scripts, synchronize Lua data, or let clients execute host commands.
+For host-side events, commands, player actions, chat messages and shared rewards, the host installs the framework and scripts. Other players receive normal game network updates. They do not gain the Lua Mods page unless they install the framework themselves. `hostOnly: false` permits local timers/actions on clients, but does not distribute scripts, synchronize Lua data, or let clients execute host actions/commands.
 
 See [Troubleshooting](Troubleshooting) if the menu, script, or dependency does not load.
