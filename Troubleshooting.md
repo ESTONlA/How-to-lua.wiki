@@ -23,8 +23,8 @@ Check the exact logged error and the [manifest rules](Manifest-Reference): valid
 The 0.1.0 package selected MoonSharp's `netstandard1.6` build. That binary references facade assemblies that the game's Mono runtime cannot resolve. This fails when constructing a Lua table, before the example script can run.
 
 1. Close the game completely.
-2. Install both `HowToLua.dll` and `MoonSharp.Interpreter.dll` from the 0.2.0 package into `BepInEx/plugins/HowToLua/`, replacing the old copies.
-3. Start the game again and check for `How to Lua 0.2.0` and the Lua mod load messages in `BepInEx/LogOutput.log`.
+2. Install both `HowToLua.dll` and `MoonSharp.Interpreter.dll` from the 0.3.0 package into `BepInEx/plugins/HowToLua/`, replacing the old copies.
+3. Start the game again and check for `How to Lua 0.3.0` and the Lua mod load messages in `BepInEx/LogOutput.log`.
 
 **Reload Lua Mods** cannot replace an interpreter DLL already loaded into the process. Preserve your scripts and saved data. Use the packaged interpreter rather than adding unrelated `System.*` DLLs to the game.
 
@@ -54,7 +54,7 @@ The entry script and each callback may execute up to 50,000 Lua instructions. In
 
 Use the functions in [Lua API](Lua-API). The current API uses `htf.chat(message)`, `htf.money(amount)`, and `htf.command(name, callback)`, not nested functions such as `htf.chat.broadcast` or `htf.command.register`.
 
-`io`, `os`, `debug`, `require`, `dofile`, `loadfile`, and `coroutine` are not exposed. There is no arbitrary C# access, prefab spawn API, or custom network API in this beta.
+`io`, `os`, `debug`, `require`, `dofile`, `loadfile`, and `coroutine` are not exposed. There is no arbitrary C# access or custom network API. Bounded ordinary-item spawning is available through `htf.items.spawn` in 0.3.0; boss spawning and arbitrary object editing are not.
 
 ## Saved Data Looks Wrong
 
@@ -62,7 +62,7 @@ Values are strings: use `tonumber(value)` for arithmetic. Files are keyed by mod
 
 ## New API Is Nil or an Event Is Rejected
 
-The player/world namespaces and 21 additional events require 0.2.0. Restart after replacing DLLs; Lua reload alone cannot upgrade the framework. Check the version in the startup log. `server_save_requested` is the supported save event, not `server_saved`, because native disk failures are handled internally.
+The player/world namespaces and the first 21 additional events require 0.2.0. The catalog/item/inventory/combat/server/boat/NPC/boss APIs, extended player/world/economy actions and 23 further events require 0.3.0. Restart after replacing DLLs; Lua reload alone cannot upgrade the framework. Check the version in the startup log. `server_save_requested` is the supported save event, not `server_saved`, because native disk failures are handled internally.
 
 ## Player Action Returns False
 
@@ -71,6 +71,14 @@ Run it on the host with a connected, living player. Pass the exact string `steam
 ## Events Lag or Queue Overflow Appears
 
 Check for feedback loops, such as a money grant inside every `money_changed` callback. Callback-generated events wait until a later Update. Delivery is capped at 128 per Update; the queue drops new events beyond 1024 and logs a warning. Snapshots are captured at hook time, not delivery time. Use current-state queries when needed. Reload clears pending events but does not fix a script that recreates its feedback loop.
+
+## Spawn or World Action Refused
+
+Check that you are hosting a loaded island. `items.spawn` expects a numeric definition ID, while `items.get/despawn` expect a canonical decimal network-ID string. Network IDs can be reused after despawning and should not be saved as persistent identities. Catalog and player snapshots show the correct IDs.
+
+Spawning refuses protected prefabs and shares an 8-attempt/second window and a 128-live-item cap across all Lua mods. Reloading scripts does not bypass the live-item cap. Despawning refuses held/stored/attached/protected objects. Save requests share a 5-second cooldown; travel shares a 2-second cooldown and refuses during loading. A true return means the native request was made, not guaranteed disk persistence, a safe destination, or remote acknowledgement.
+
+Upgrade functions are free grants with native index limits, not shop purchases. Native damage also respects game immunity rules. Query updated state after requests; some host-visible fields reflect network/client processing and may lag. See [Gameplay API](Gameplay-API) for per-function conditions.
 
 ## Reporting a Problem
 

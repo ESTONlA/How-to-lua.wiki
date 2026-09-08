@@ -4,6 +4,7 @@
 * [Manifest Reference](Manifest-Reference)
 * [Lua API](Lua-API)
 * [Player and World API](Player-and-World-API)
+* [Gameplay API](Gameplay-API)
 * [Events](Events)
 * [Examples](Examples)
 * [Troubleshooting](Troubleshooting)

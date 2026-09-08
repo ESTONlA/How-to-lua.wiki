@@ -2,6 +2,8 @@
 
 ## Function Index
 
+Version 0.3.0 has **79 functions**. This table lists the original 20; [Gameplay API](Gameplay-API) documents all 59 additions and their exact signatures.
+
 | Function | Arguments | Result |
 | --- | --- | --- |
 | `htf.on` | Supported event name, Lua function | `nil`; replaces this mod's handler for that event. |
@@ -26,7 +28,25 @@
 
 Use dot syntax, for example `htf.log("Hello")`. Colon syntax adds an implicit argument and is not supported by these callbacks. See [Events](Events) for handler arguments and [Examples](Examples) for complete scripts.
 
-See [Player and World API](Player-and-World-API) for new 0.2.0 snapshot fields, Steam ID rules, action bounds and readiness results. The original flat functions remain compatible.
+See [Player and World API](Player-and-World-API) for original snapshot fields, Steam ID rules, action bounds and readiness results. The original flat functions remain compatible.
+
+## Gameplay Namespaces
+
+| Namespace | Available operations |
+| --- | --- |
+| `htf.items` | List/get/nearby, spawn/despawn, cooking, skins, interaction, score bonuses and creature damage. |
+| `htf.catalog` | Item definitions, bait definitions and attachment descriptions. |
+| `htf.inventory` | Slots, bait selection/stocks, pocket costs and unlocks. |
+| `htf.combat` | Weapon/melee stats, bullet upgrades and sharpening. |
+| `htf.server` | Session rule queries/setters and save requests. |
+| `htf.boat` | Status, unlocks, radar, motors, skins, driver ejection and return-to-spawn. |
+| `htf.npcs` | Locations, quests, progression and grill unlock. |
+| `htf.bosses` | Boss status, immortality and crew-scaled health/damage queries. |
+| `htf.players` additions | Local-player/held-item queries, damage, poison and fire. |
+| `htf.world` additions | Island lists/travel/unlock, water height/depth and game-rule queries. |
+| `htf.economy` additions | Affordability, give and spend. |
+
+All new gameplay mutations require the host. IDs and indices are validated; queries return plain snapshots, not raw game objects. Invalid arguments raise errors, while unavailable objects or denied actions normally return nil/false. Read [Gameplay API](Gameplay-API) before using grants or spawning: native upgrade grants do not automatically charge money.
 
 ## Events
 
@@ -37,7 +57,7 @@ end)
 
 Register one callback per event per Lua mod. Registering the same event again replaces that mod's previous callback.
 
-There are 27 supported names. Callbacks are queued notifications, not cancellable filters. Each listener gets independent nested snapshot tables. Events produced by a callback wait for a later Update; see [Events](Events) for ordering, capacity and lifecycle details.
+There are 50 supported names. Callbacks are queued notifications, not cancellable filters. Each listener gets independent nested snapshot tables. Events produced by a callback wait for a later Update; see [Events](Events) for ordering, capacity and lifecycle details.
 
 ## Commands
 

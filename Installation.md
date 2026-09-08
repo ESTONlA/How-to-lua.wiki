@@ -5,7 +5,7 @@
 3. Place each Lua mod in its own folder inside `BepInEx/plugins/HowToLua/mods/`.
 4. Launch the game. Pause and open **Lua Mods** to inspect the load state or reload scripts.
 
-The host needs How to Lua for host-owned events, player actions and commands. Client-only support remains deliberately limited in 0.2.0.
+The host needs How to Lua for host-owned events, player actions and commands. Client-only support remains deliberately limited in 0.3.0.
 
 Lua mod data is stored as `BepInEx/config/HowToLua.<mod-id>.cfg`.
 
@@ -50,9 +50,11 @@ The optional `examples/crew-tools` folder demonstrates the new APIs. Copy it sep
 
 ## Updating and Removing Mods
 
+The optional `examples/world-tools` folder requires 0.3.0. Copy it directly under `mods` to enable **Show boat status**, **Save world**, `/luacatalog`, `/luaspawn definition_id`, and boat/quest logging. It makes no gameplay changes on load. Spawn/save commands change your world when used: try them on a spare save. Examples are separate mods, not required framework components.
+
 Restart the game after replacing either DLL. Lua-only edits can be applied with **Reload Lua Mods**. Reload affects every Lua mod, including its timers and local variables; saved data remains.
 
-Use both DLLs from the **0.2.0** package when updating. Its MoonSharp DLL retains the `net40-client` compatibility fix from 0.1.1; the old 0.1.0 `netstandard1.6` DLL triggers a missing `System.Collections 4.0.10.0` error. A full game restart is required to unload old assemblies. No Lua scripts or data need to be deleted.
+Use both DLLs from the **0.3.0** package when updating. Its MoonSharp DLL retains the `net40-client` compatibility fix from 0.1.1; the old 0.1.0 `netstandard1.6` DLL triggers a missing `System.Collections 4.0.10.0` error. A full game restart is required to unload old assemblies. No Lua scripts or data need to be deleted.
 
 The original event arguments remain compatible. 0.2.0 queues events instead of delivering them inside the native game call; callbacks cannot cancel the underlying operation. See [Events](Events) before writing timing-sensitive logic.
 

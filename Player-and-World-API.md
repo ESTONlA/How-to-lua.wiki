@@ -2,6 +2,8 @@
 
 Added in 0.2.0. Use dot syntax. Returned tables are independent snapshots; changing a table never changes a game object. Actions use the game's normal host networking, so clients do not need Lua for these operations.
 
+For the 0.3.0 additions, including local-player lookup, held items, damage/status effects, economy transactions, island travel and item spawning, see [Gameplay API](Gameplay-API). This page retains the original API contracts.
+
 ## Players
 
 | Function | Result |
@@ -27,6 +29,7 @@ Teleport coordinates must be finite numbers between -100000 and 100000; yaw must
 | `client_id` | Connection ID string, or nil. Not a persistent identity. |
 | `health` | Current integer HP, or 0 if vitals unavailable. |
 | `fullness` | Current integer fullness, or 0 if vitals unavailable. |
+| `poison` / `fire` | Numeric synchronized status values, or 0 if vitals unavailable; added in 0.3.0. |
 | `afk` | Boolean from the game's AFK state. |
 | `position` | Table with numeric `x`, `y`, `z`, in world coordinates. |
 
@@ -39,7 +42,7 @@ Teleport coordinates must be finite numbers between -100000 and 100000; yaw must
 | `htf.world.boss()` | Current boss item snapshot while hosting, or nil. |
 | `htf.economy.balance()` | Shared balance; reads the authoritative synchronized value on the host, otherwise the locally observed game balance. |
 
-`world.info()` is a readiness/status query and is callable outside hosting. The other world fields can still be initializing when `server_started` fires. The existing `htf.money(amount)` remains the shared-money grant function; it also requires the host's local player. There is no money setter/removal API or server-save action in this release.
+`world.info()` is a readiness/status query and is callable outside hosting. The other world fields can still be initializing when `server_started` fires. The existing `htf.money(amount)` remains a shared-money grant function; it also requires the host's local player. Version 0.3.0 adds `htf.economy.give/spend/can_afford` and `htf.server.save`; see [Gameplay API](Gameplay-API) for bounds and request semantics. There is no arbitrary balance setter.
 
 ## Item Snapshot
 
@@ -55,4 +58,4 @@ Used by item, fish and creature events, and `world.boss()`.
 | `is_fish` | Boolean. |
 | `boss_type` | Game boss enum name, usually `"None"` for ordinary items. |
 
-The snapshot is not a handle: there is no arbitrary item manipulation or prefab spawning API yet. A snapshot can outlive the object that produced it.
+The snapshot is not a live object handle and can outlive its source. In 0.3.0, `htf.items.get(network_id)` refreshes an instance snapshot and explicit item APIs accept the session-local string ID. `htf.catalog.item(id)` and `htf.items.spawn(id, x, y, z)` instead use numeric definition IDs. See [Gameplay API](Gameplay-API) for protection rules and detailed fields.

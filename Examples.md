@@ -126,3 +126,34 @@ Island indices are zero-based. The event observes host load completion, not ever
 ## Complete Crew Tools Example
 
 The package's optional `examples/crew-tools` combines sale logging, saved death counts, heal/feed buttons, `/luacrew`, and `/luareturn steam_id`. The return command verifies a connected Steam ID before sending the current spawn position. Install the folder under `mods` with its included manifest. It requires framework 0.2.0 and does not run unless you install the example.
+
+## World Tools Example (0.3.0)
+
+Copy `examples/world-tools` under `BepInEx/plugins/HowToLua/mods/`, reload, and host a spare test world. The script registers commands and buttons without changing gameplay on load.
+
+- `/luacatalog` writes definition IDs, names and spawn eligibility to the BepInEx log.
+- `/luaspawn definition_id` spawns one eligible item at the host's position offset by +3 world-X and +1 world-Y. It does not aim at the crosshair or check terrain clearance. Use an ID from the catalog, not a network instance ID.
+- **Show boat status** broadcasts the current motor index and radar state.
+- **Save world** requests a native save and reports acceptance/refusal in the log. Acceptance does not prove successful disk persistence.
+- Boat motor changes and NPC quest progression are logged while the example is active.
+
+Spawning respects the framework's shared 8-per-second/128-live-item limits and excludes protected prefabs. Keep only one installed folder with this example's manifest ID.
+
+## Crew Bait Reward (0.3.0)
+
+```lua
+htf.command("baitreward", function(args)
+  local id = tonumber(args[1])
+  if not id or id ~= math.floor(id) or id < 1 or id > 255 then
+    htf.log("Usage: /baitreward bait_id")
+    return
+  end
+  for _, player in ipairs(htf.players.list()) do
+    if player.steam_id ~= "0" then
+      htf.inventory.give_bait(player.steam_id, id, 1)
+    end
+  end
+end)
+```
+
+This is a free native grant, not a shop purchase. Unknown/unavailable bait IDs return false. Inspect `htf.catalog.baits()` for IDs; bait zero is the default and cannot be granted as stock. See [Gameplay API](Gameplay-API) before adding costs or progression conditions.

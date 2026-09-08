@@ -30,7 +30,35 @@
 | `player_poison_changed` | `player, previous, current` | Server poison counter changes. |
 | `player_fire_changed` | `player, previous, current` | Server fire counter changes. |
 
-These are the 27 supported event names in 0.2.0. Game events run only on the host; `server_stopped` is the one notification delivered after hosting ends. See [Player and World API](Player-and-World-API) for snapshot fields. Optional destroyed/unavailable object snapshots are nil. Island indices are zero-based.
+## Added in 0.3.0
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `item_spawned` | `item` | Native `Item.OnStartServer` runs, including ordinary game spawns that call the base lifecycle method. Derived initialization may still be pending. |
+| `item_despawned` | `item` | Native `Item.OnStopServer` begins, including island unload removals. |
+| `fish_released` | `fish_name, item` | A fish detaches from its rod; it may attach again later. |
+| `inventory_changed` | `player, operation, slot, item` | The server inventory dictionary changes. Operation is the game's enum name; item can be nil. |
+| `inventory_slot_changed` | `player, previous, current` | Selected zero-based slot changes; -1 means no slot. |
+| `inventory_pockets_changed` | `player, previous, current` | Number of extra inventory pockets changes. |
+| `inventory_bait_changed` | `player, previous, current` | Selected bait ID changes. |
+| `inventory_bait_stock_changed` | `player, operation, bait_id, previous, current` | Owned bait list changes. Completion/clear operations are not individual bait purchases; inspect operation first. |
+| `boat_driver_changed` | `previous_player, current_player` | Driver changes; either player snapshot can be nil. |
+| `boat_motor_changed` | `previous, current` | Motor index changes. |
+| `boat_skin_changed` | `previous, current` | Boat skin index changes. |
+| `boat_radar_changed` | `previous, current` | Radar unlock state changes. |
+| `difficulty_changed` | `previous_name, current_name` | Server difficulty changes, using game enum names. |
+| `boss_max_health_changed` | `previous, current` | Boss maximum HP changes, including player-count scaling. |
+| `boss_immortality_changed` | `previous, current` | Boss invulnerability state changes. |
+| `npc_talk_requested` | `npc_id` | The server handles an NPC talk request; no requesting-player identity is available. |
+| `npc_quest_progressed` | `npc_id, quest_index, progress, line_type` | Native quest dialogue is sent for `ItemReceived` or `OnCompleted`. Not every line of ordinary dialogue. |
+| `grill_unlocked` | None | Server grill state changes from locked to unlocked. |
+| `weapon_sight_changed` | `item, previous, current` | Weapon sight index changes. |
+| `weapon_barrel_changed` | `item, previous, current` | Weapon barrel index changes. |
+| `weapon_ammo_type_changed` | `item, previous, current` | Bullet upgrade/ammo-type index changes. Not ammunition count. |
+| `weapon_magazine_changed` | `item, previous, current` | Extended-magazine boolean changes. |
+| `weapon_laser_changed` | `item, previous, current` | Laser-sight boolean changes. |
+
+These are the **50 supported events in 0.3.0**. Game events run only on the host; `server_stopped` is the one notification delivered after hosting ends. See [Player and World API](Player-and-World-API) and [Gameplay API](Gameplay-API) for snapshot fields. Optional destroyed/unavailable object snapshots are nil. Island indices are zero-based.
 
 `fish_hooked` means attachment to a rod, not landing or selling the fish. It fires at most once per fish instance during a host session. Creature death notifications are deduplicated per instance per session. They do not identify the killer and may include environmental deaths. A boss also triggers `creature_killed`; removing its body can later trigger `boss_despawned`.
 
